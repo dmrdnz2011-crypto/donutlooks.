@@ -3,6 +3,7 @@ package dev.donutlooks;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -29,6 +30,11 @@ public class DonutLooks implements ClientModInitializer {
             if (Config.get().ironElytra && stack.is(Items.IRON_CHESTPLATE)
                     && !stack.has(DataComponents.CUSTOM_NAME) && !lines.isEmpty()) {
                 lines.set(0, Component.literal("Elytra"));
+                // Replace a server price line if there is one, so there are never two.
+                lines.removeIf(line -> line.getString().startsWith("Worth"));
+                lines.add(1, Component.literal("Worth: ").withStyle(ChatFormatting.GRAY)
+                        .append(Component.literal(Config.get().elytraPrice).withStyle(ChatFormatting.GREEN)));
+                lines.add(2, Component.literal("(look only)").withStyle(ChatFormatting.DARK_GRAY));
             }
         });
 
