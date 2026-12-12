@@ -17,3 +17,13 @@ jobs:
         with:
           name: donutlooks-jar
           path: build/libs/*.jar
+      - name: List hooked methods
+        run: |
+          JAR=""
+          for j in $(find ~/.gradle .gradle -name '*.jar' | grep -i minecraft); do
+            if unzip -l "$j" | grep -q 'net/minecraft/client/renderer/ItemInHandRenderer.class'; then JAR="$j"; break; fi
+          done
+          echo "jar=$JAR"
+          for c in client.renderer.ItemInHandRenderer client.renderer.item.ItemModelResolver world.attribute.EnvironmentAttributeProbe; do
+            javap -p -s -cp "$JAR" net.minecraft.$c | grep -A1 -E 'renderItem\(|appendItemLayers|getValue\('
+          done
