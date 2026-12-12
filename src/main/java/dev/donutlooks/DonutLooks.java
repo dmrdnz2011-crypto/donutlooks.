@@ -6,9 +6,13 @@ import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -20,6 +24,11 @@ public class DonutLooks implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+
+        // Turn off under Options > Resource Packs.
+        FabricLoader.getInstance().getModContainer(ID).ifPresent(mod -> ResourceLoader.registerBuiltinPack(
+                Identifier.fromNamespaceAndPath(ID, "iron_elytra"), mod,
+                Component.literal("Iron chestplate looks like elytra"), PackActivationType.DEFAULT_ENABLED));
 
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
         KeyMapping menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
