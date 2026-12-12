@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "donutlooks",
+  "version": "${version}",
+  "name": "Donut Looks",
+  "description": "Cosmetic sky, sword and hand options. Press Right Shift in game.",
+  "license": "CC0-1.0",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.donutlooks.DonutLooks"] },
+  "mixins": ["donutlooks.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

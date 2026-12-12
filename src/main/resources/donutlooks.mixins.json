@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.donutlooks.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["HeldItemMixin", "SkyColorMixin"],
+  "injectors": { "defaultRequire": 0 }
+}
