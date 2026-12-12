@@ -21,6 +21,7 @@ If the run is red, copy the error text and send it to Claude.
 - Sky: Vanilla, Sunset, Sakura, Galaxy, Blood red, Ocean, Toxic, Midnight, Custom (overworld)
 - Sword: Vanilla, Katana, 4 Lightsabers, Greatsword, Dagger, Scythe, Custom (your art)
 - Hand: Normal, Small, Tiny, Big, Low, Custom (sliders)
+- Iron chestplate shows as an elytra (icon and name, on/off)
 - FPS and coordinates text
 
 Sword styles and hand settings change **your first-person view only** (not the hotbar, not other players).

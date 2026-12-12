@@ -31,6 +31,8 @@ public class MenuScreen extends Screen {
         toggle(right, top + 50, "FPS", () -> c.showFps, v -> c.showFps = v);
         toggle(left, top + 74, "Coords", () -> c.showCoords, v -> c.showCoords = v);
 
+        toggle(left, top + 122, "Iron chest = Elytra", () -> c.ironElytra, v -> c.ironElytra = v);
+
         // These three only apply when Hand = Custom
         addRenderableWidget(new Slider(right, top + 74, "Size", 0.3f, 2.0f, c.scale, v -> c.scale = v));
         addRenderableWidget(new Slider(left, top + 98, "Left / right", -0.6f, 0.6f, c.x, v -> c.x = v));
@@ -39,9 +41,9 @@ public class MenuScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Reload config file"), b -> {
             Config.load();
             rebuildWidgets();
-        }).bounds(left, top + 130, 150, 20).build());
+        }).bounds(left, top + 150, 150, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
-                .bounds(right, top + 130, 150, 20).build());
+                .bounds(right, top + 150, 150, 20).build());
     }
 
     private <E extends Enum<E>> void cycle(int x, int y, String name, Class<E> type, Supplier<String> get,

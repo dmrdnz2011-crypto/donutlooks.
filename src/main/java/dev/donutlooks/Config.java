@@ -28,6 +28,7 @@ public class Config {
     public float x = 0.0f;
     public float y = 0.0f;
 
+    public boolean ironElytra = true;
     public boolean showFps = false;
     public boolean showCoords = false;
 
