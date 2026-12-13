@@ -12,6 +12,4 @@ jobs:
       - run: |
           gradle build -q || true
           J=~/.gradle/caches/fabric-loom/26.3/minecraft-merged.jar
-          javap -p -c -cp $J net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer | grep -E '^  [a-z].*\(|ItemStackRenderState\.|renderItem|submitItem' | sed 's/^/PROBE /'
-          javap -p -cp $J net.minecraft.client.renderer.item.ItemModelResolver | sed 's/^/PROBE /'
-          javap -p -cp $J net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState | sed 's/^/PROBE /'
+          javap -p -cp $J net.minecraft.world.attribute.EnvironmentAttributeProbe net.minecraft.world.attribute.EnvironmentAttributes | grep -E 'class|getValue|SKY_COLOR|FOG_COLOR|CLOUD_COLOR' | sed 's/^/PROBE /'
