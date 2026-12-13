@@ -1,19 +1,16 @@
-name: Build mod
-on: [push, workflow_dispatch]
+name: Probe
+on: [push]
 jobs:
-  build:
+  probe:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
+        with: {distribution: temurin, java-version: '25'}
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.8.2'
-      - run: gradle build --stacktrace
-      - uses: actions/upload-artifact@v4
-        with:
-          name: donutlooks-jar
-          path: build/libs/*.jar
+        with: {gradle-version: '9.8.2'}
+      - run: |
+          gradle build -q || true
+          for j in $(find ~/.gradle .gradle -name '*.jar' | grep -i minecraft); do
+            unzip -l $j | grep -oE 'net/minecraft/client/[A-Za-z/]*(ItemInHand|FirstPerson|HandRenderer|HandsAndItems)[A-Za-z]*\.class' | sed 's/\.class//; s#/#.#g' | while read c; do echo "PROBE $j"; javap -p -cp $j $c | sed 's/^/PROBE /'; done
+          done
