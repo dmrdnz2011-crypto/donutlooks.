@@ -34,6 +34,13 @@ public class Config {
     public boolean showFps = false;
     public boolean showCoords = false;
 
+    public String trail = "OFF";
+    public String wings = "OFF";
+    public String theme = "MIDNIGHT";
+    // Where the menu was dragged to, measured from the screen centre
+    public int menuX = 0;
+    public int menuY = 0;
+
     public static Config get() {
         if (instance == null) load();
         return instance;

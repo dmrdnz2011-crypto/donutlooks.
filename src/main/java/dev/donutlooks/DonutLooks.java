@@ -48,6 +48,8 @@ public class DonutLooks implements ClientModInitializer {
             }
         });
 
+        ClientTickEvents.END_CLIENT_TICK.register(Effects::tick);
+
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(ID, "info"),
                 (graphics, delta) -> {
                     Minecraft client = Minecraft.getInstance();

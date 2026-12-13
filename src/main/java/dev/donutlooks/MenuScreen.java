@@ -15,11 +15,29 @@ import net.minecraft.network.chat.Component;
 
 /** Search bar on top, categories on the left, setting cards on the right. */
 public class MenuScreen extends Screen {
-    private static final String[] CATEGORIES = {"All", "Sky", "Sword", "Hand", "HUD", "Extra"};
-    private static final int PANEL = 0xD0141B2A;
-    private static final int CARD = 0x90303B55;
-    private static final int HOVER = 0xC0435075;
-    private static final int ACCENT = 0xFFFF7AC6;
+    private static final String[] CATEGORIES = {"All", "Sky", "Sword", "Hand", "Effects", "HUD", "Extra"};
+    private enum Theme {
+        MIDNIGHT("Midnight", 0xD0141B2A, 0x90303B55, 0xC0435075, 0xFFFF7AC6),
+        FOREST("Forest", 0xD0122418, 0x902C4A36, 0xC03F6B4C, 0xFF6EE79A),
+        CRIMSON("Crimson", 0xD0261014, 0x9052262E, 0xC0753540, 0xFFFF6B6B),
+        AMETHYST("Amethyst", 0xD01D1430, 0x9040305E, 0xC05A4485, 0xFFB98CFF);
+
+        final String label;
+        final int panel, card, hover, accent;
+
+        Theme(String label, int panel, int card, int hover, int accent) {
+            this.label = label;
+            this.panel = panel;
+            this.card = card;
+            this.hover = hover;
+            this.accent = accent;
+        }
+    }
+
+    private static Theme theme() {
+        return Presets.parse(Theme.class, Config.get().theme);
+    }
+
     private static final int TEXT = 0xFFFFFFFF;
     private static final int DIM = 0xFFAAB4CC;
     private static final int CARD_H = 34;
@@ -37,6 +55,10 @@ public class MenuScreen extends Screen {
     private int top;
     private int w;
     private int h;
+    private EditBox search;
+    private boolean dragging;
+    private double grabX;
+    private double grabY;
 
     public MenuScreen() {
         super(Component.literal("Donut Looks"));
@@ -46,10 +68,9 @@ public class MenuScreen extends Screen {
     protected void init() {
         w = Math.min(width - 16, 420);
         h = Math.min(height - 16, 240);
-        left = (width - w) / 2;
-        top = (height - h) / 2;
+        place((width - w) / 2 + Config.get().menuX, (height - h) / 2 + Config.get().menuY);
 
-        EditBox search = new EditBox(font, left + 10, top + 8, w - 20, 12, Component.literal("Search"));
+        search = new EditBox(font, left + 10, top + 8, w - 80, 12, Component.literal("Search"));
         search.setBordered(false);
         search.setMaxLength(30);
         search.setHint(Component.literal("Search Donut Looks..."));
@@ -62,6 +83,11 @@ public class MenuScreen extends Screen {
         buildCards();
     }
 
+    private void place(int x, int y) {
+        left = Math.clamp(x, 0, Math.max(0, width - w));
+        top = Math.clamp(y, 0, Math.max(0, height - h));
+    }
+
     private void buildCards() {
         Config c = Config.get();
         cards.clear();
@@ -71,6 +97,9 @@ public class MenuScreen extends Screen {
         number("Size (Custom hand)", 0.3f, 2.0f, () -> c.scale, v -> c.scale = v);
         number("Left / right (Custom)", -0.6f, 0.6f, () -> c.x, v -> c.x = v);
         number("Down / up (Custom)", -0.6f, 0.6f, () -> c.y, v -> c.y = v);
+        choice("Effects", "Trail", Effects.Look.class, () -> c.trail, v -> c.trail = v, e -> e.label);
+        choice("Effects", "Wings (F5 to see)", Effects.Look.class, () -> c.wings, v -> c.wings = v, e -> e.label);
+        choice("Extra", "Menu theme", Theme.class, () -> c.theme, v -> c.theme = v, e -> e.label);
         toggle("HUD", "FPS", () -> c.showFps, v -> c.showFps = v);
         toggle("HUD", "Coords", () -> c.showCoords, v -> c.showCoords = v);
         toggle("Extra", "Iron chest = Elytra", () -> c.ironElytra, v -> c.ironElytra = v);
@@ -130,7 +159,13 @@ public class MenuScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractBackground(g, mouseX, mouseY, delta);
+        Theme t = theme();
+        int PANEL = t.panel;
+        int CARD = t.card;
+        int HOVER = t.hover;
+        int ACCENT = t.accent;
         rounded(g, left, top, w, 26, PANEL);
+        g.text(font, ":: drag", left + w - 48, top + 9, DIM);
         rounded(g, left, top + 30, 90, h - 30, PANEL);
         rounded(g, left + 96, top + 30, w - 96, h - 30, PANEL);
 
@@ -168,6 +203,12 @@ public class MenuScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x();
         double my = event.y();
+        if (event.button() == 0 && inside(mx, my, left + w - 60, top, 60, 26)) {
+            dragging = true;
+            grabX = mx - left;
+            grabY = my - top;
+            return true;
+        }
         for (int i = 0; i < CATEGORIES.length; i++) {
             if (inside(mx, my, left + 4, top + 36 + i * 20, 82, 18)) {
                 category = CATEGORIES[i];
@@ -188,6 +229,22 @@ public class MenuScreen extends Screen {
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (!dragging) return super.mouseDragged(event, dx, dy);
+        place((int) (event.x() - grabX), (int) (event.y() - grabY));
+        Config.get().menuX = left - (width - w) / 2;
+        Config.get().menuY = top - (height - h) / 2;
+        search.setPosition(left + 10, top + 8);
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        dragging = false;
+        return super.mouseReleased(event);
     }
 
     private void rebuildClearingSearch() {
