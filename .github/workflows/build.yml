@@ -11,6 +11,7 @@ jobs:
         with: {gradle-version: '9.8.2'}
       - run: |
           gradle build -q || true
-          for j in $(find ~/.gradle .gradle -name '*.jar' | grep -i minecraft); do
-            unzip -l $j | grep -oE 'net/minecraft/client/[A-Za-z/]*(ItemInHand|FirstPerson|HandRenderer|HandsAndItems)[A-Za-z]*\.class' | sed 's/\.class//; s#/#.#g' | while read c; do echo "PROBE $j"; javap -p -cp $j $c | sed 's/^/PROBE /'; done
-          done
+          J=~/.gradle/caches/fabric-loom/26.3/minecraft-merged.jar
+          javap -p -c -cp $J net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer | grep -E '^  [a-z].*\(|ItemStackRenderState\.|renderItem|submitItem' | sed 's/^/PROBE /'
+          javap -p -cp $J net.minecraft.client.renderer.item.ItemModelResolver | sed 's/^/PROBE /'
+          javap -p -cp $J net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState | sed 's/^/PROBE /'
