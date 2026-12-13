@@ -102,7 +102,6 @@ public class MenuScreen extends Screen {
         choice("Extra", "Menu theme", Theme.class, () -> c.theme, v -> c.theme = v, e -> e.label);
         toggle("HUD", "FPS", () -> c.showFps, v -> c.showFps = v);
         toggle("HUD", "Coords", () -> c.showCoords, v -> c.showCoords = v);
-        toggle("Extra", "Iron chest = Elytra", () -> c.ironElytra, v -> c.ironElytra = v);
         cards.add(new Card("Extra", "Reload config file", () -> "Click to reload", d -> {
             Config.load();
             buildCards();

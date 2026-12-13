@@ -28,9 +28,6 @@ public class Config {
     public float x = 0.0f;
     public float y = 0.0f;
 
-    public boolean ironElytra = true;
-    // Price shown on the fake elytra. Change it here, then press "Reload config file".
-    public String elytraPrice = "$633M";
     public boolean showFps = false;
     public boolean showCoords = false;
 
