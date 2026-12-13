@@ -1,7 +1,6 @@
 package dev.donutlooks;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.glfw.GLFW;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -24,11 +23,11 @@ public class DonutLooks implements ClientModInitializer {
 
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
         KeyMapping menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.donutlooks.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+                "key.donutlooks.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) {
-                if (client.screen == null) client.setScreen(new MenuScreen());
+                if (client.gui.screen() == null) client.gui.setScreen(new MenuScreen());
             }
         });
 
