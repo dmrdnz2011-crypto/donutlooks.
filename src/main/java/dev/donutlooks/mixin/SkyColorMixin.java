@@ -1,5 +1,9 @@
 package dev.donutlooks.mixin;
 
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.joml.Vector4f;
+import org.joml.Vector4fc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -38,8 +42,16 @@ public class SkyColorMixin {
                 ? (custom ? hex(c.customSky, 0x7B3FE4) : preset.sky)
                 : (custom ? hex(c.customFog, 0xF4A6D7) : preset.fog);
 
-        int alpha = (Integer) cir.getReturnValue() & 0xFF000000;
-        cir.setReturnValue((V) Integer.valueOf(alpha | (colour & 0xFFFFFF)));
+        float r = ((colour >> 16) & 0xFF) / 255.0f;
+        float g = ((colour >> 8) & 0xFF) / 255.0f;
+        float blue = (colour & 0xFF) / 255.0f;
+        // Sky and fog are three numbers, clouds have a fourth one for opacity.
+        Object old = cir.getReturnValue();
+        if (old instanceof Vector4fc v) {
+            cir.setReturnValue((V) new Vector4f(r, g, blue, v.w()));
+        } else if (old instanceof Vector3fc) {
+            cir.setReturnValue((V) new Vector3f(r, g, blue));
+        }
     }
 
     private static int hex(String text, int fallback) {
